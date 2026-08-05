@@ -37,7 +37,7 @@ This repository contains an autonomous, end-to-end predictive maintenance platfo
 Due to large file sizes, raw vibration datasets are **excluded** from this repository. To run this project locally, you can download the benchmark **IMS Bearing Data** from the official source:
 
 - **Source:** NASA Prognostics Data Repository / IMS Bearing Data Center
-- **Download Link:** [NASA IMS Bearing Dataset](https://ti.arc.nasa.gov/tech/dash/groups/pcoe/prognostic-data-repository/) *(Choose `1st_test` or `2nd_test` subsets).*
+- **Download Link:** [NASA IMS Bearing Dataset](https://ti.arc.nasa.gov/tech/dash/groups/pcoe/prognostic-data-repository/) *(Choose `1st_test`,`2nd_test`,`4th_test` subsets).*
 
 ---
 

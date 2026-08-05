@@ -2,8 +2,7 @@
 
 
 
-You can open this project on MATLAB Online.\[!\[Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=ulaskubatgnc/BearingTest)
-
+You can open this project on MATLAB Online. [![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=ulaskubatgnc/BearingTest)
 
 
 This repository contains an autonomous, end-to-end predictive maintenance platform developed in MATLAB. The system processes raw bearing vibration data, extracts multi-domain features, applies health indicator fusion, and predicts the \*\*Remaining Useful Life (RUL)\*\* using a Deep Long Short-Term Memory (LSTM) neural network.

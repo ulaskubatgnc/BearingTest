@@ -3,6 +3,15 @@
 % =========================================================================
 clc; clear; close all;
 
+% Bu script hangi klasorden calistirilirsa calistirilsin,
+% resolveDatasetPath.m'e erisebilmek icin repo kokunu kendisi
+% bulup MATLAB path'ine ekler.
+thisFileFolder = fileparts(mfilename('fullpath')); % .../legacy
+repoRoot = fileparts(thisFileFolder);               % repo koku
+if isfolder(repoRoot) && ~contains(path, repoRoot)
+    addpath(repoRoot);
+end
+
 % 1. DAĞITIM PAKETİNİ (MODELİ) YÜKLE
 deploymentFilename = 'PdM_Deployment_v3.mat';
 if ~isfile(deploymentFilename)

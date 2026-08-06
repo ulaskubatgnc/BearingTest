@@ -25,6 +25,16 @@ classdef BearingApp < matlab.apps.AppBase
     methods (Access = private)
         
         function startupFcn(app)
+            % Bu App hangi klasorden calistirilirsa calistirilsin,
+            % resolveDatasetPath.m'e erisebilmek icin repo kokunu
+            % kendisi bulup MATLAB path'ine ekler (startup.m'in daha
+            % once calismis olmasina bagimli degildir).
+            thisFileFolder = fileparts(mfilename('fullpath')); % .../app
+            repoRoot = fileparts(thisFileFolder);               % repo koku
+            if isfolder(repoRoot) && ~contains(path, repoRoot)
+                addpath(repoRoot);
+            end
+
             % Eğer timer çalışıyorsa önce durdur ve temizle
             if ~isempty(app.SimTimer) && isvalid(app.SimTimer)
                 stop(app.SimTimer);

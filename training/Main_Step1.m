@@ -3,6 +3,15 @@
 % =========================================================================
 clc; clear; close all;
 
+% Bu script hangi klasorden calistirilirsa calistirilsin,
+% resolveDatasetPath.m'e erisebilmek icin repo kokunu kendisi
+% bulup MATLAB path'ine ekler.
+thisFileFolder = fileparts(mfilename('fullpath')); % .../training
+repoRoot = fileparts(thisFileFolder);               % repo koku
+if isfolder(repoRoot) && ~contains(path, repoRoot)
+    addpath(repoRoot);
+end
+
 % --- 3. KISIM: ÇOKLU VERİ SETİ SEÇİM MERKEZİ ---
 selectedDataset = '1st_test';   % '1st_test' | '2nd_test' | '4th_test'
 

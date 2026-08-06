@@ -1,31 +1,26 @@
 function datasetPath = resolveDatasetPath(testName)
-    % REPO KOKUNE GORE TASINABILIR VERI SETI YOLU COZUCU
+    % Resolves the path to a dataset folder relative to the repo root,
+    % regardless of where the repo is cloned or what MATLAB's Current
+    % Folder is set to.
     %
-    % Bu fonksiyon, cagiran .m dosyasinin kendi konumunu (mfilename) baz
-    % alarak repo kokunu bulur ve oradan 'datasets/<testName>' klasorune
-    % gider. Boylece hicbir yerde sabit (hardcoded) kullanici/diskyolu
-    % kalmaz; repo hangi bilgisayarda, hangi klasorde olursa olsun calisir.
+    % Expected repo structure:
+    %   repo-root/
+    %       app/        (BearingApp.m, extractFeaturesAdvanced.m, ...)
+    %       training/   (Main_Step1.m, ...)
+    %       legacy/     (Live_Simulation_v4.m, ...)
+    %       datasets/   (1st_test/, 2nd_test/, 4th_test/  -- gitignored)
     %
-    % Beklenen repo yapisi:
-    %   repo-kok/
-    %       app/          (BearingApp.m, extractFeaturesAdvanced.m, ...)
-    %       training/     (Main_Step1.m, ...)
-    %       legacy/       (Live_Simulation_v4.m, ...)
-    %       datasets/     (1st_test/, 2nd_test/, 4th_test/  -- .gitignore'da)
-    %
-    % Kullanim:
+    % Usage:
     %   datasetPath = resolveDatasetPath('1st_test');
 
-    % Bu fonksiyonun bulundugu klasor = repo koku (dosyayi repo-kok/ altina koy)
-    repoRoot = fileparts(mfilename('fullpath'));
-
+    repoRoot = fileparts(mfilename('fullpath')); % this file lives at repo root
     datasetPath = fullfile(repoRoot, 'datasets', testName);
 
     if ~isfolder(datasetPath)
-        error(['Veri seti klasoru bulunamadi: %s\n' ...
-               'Cozum: IMS Bearing verisini indirip su klasore koyun:\n' ...
+        error(['Dataset folder not found: %s\n' ...
+               'Download the IMS Bearing dataset and place it here:\n' ...
                '  %s\n' ...
-               '(README.md dosyasindaki "Getting Started" bolumune bakin.)'], ...
-               datasetPath, fullfile(repoRoot, 'datasets', testName));
+               '(See "Getting Started" in README.md.)'], ...
+               datasetPath, datasetPath);
     end
 end

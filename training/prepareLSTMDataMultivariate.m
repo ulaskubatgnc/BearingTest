@@ -1,28 +1,28 @@
 function [XTrain, YTrain, windowSize] = prepareLSTMDataMultivariate(featuresMatrix, windowSize)
-    % Çok Değişkenli (Multivariate) LSTM Eğitimi İçin Kayan Pencere Oluşturucu
-    
+    % Sliding-window generator for multivariate LSTM training.
+
     if nargin < 2
-        windowSize = 50; 
+        windowSize = 50;
     end
-    
-    % featuresMatrix boyutu: [Toplam Zaman Adımı x Öznitelik Sayısı] olmalıdır.
+
+    % featuresMatrix must be [totalTimeSteps x numFeatures].
     totalLength = size(featuresMatrix, 1);
     numFeatures = size(featuresMatrix, 2);
     numSamples = totalLength - windowSize;
-    
+
     XTrain = cell(numSamples, 1);
     YTrain = zeros(numSamples, 1);
-    
+
     for i = 1:numSamples
-        % 1. Adım: Matrisin içinden [windowSize x numFeatures] boyutlarında kesit al
+        % Slice a [windowSize x numFeatures] block
         windowBlock = featuresMatrix(i : i + windowSize - 1, :);
-        
-        % 2. Adım: MATLAB'in beklediği [numFeatures x windowSize] formatına çevir (Devrik matris)
+
+        % Transpose to MATLAB's expected [numFeatures x windowSize] format
         XTrain{i} = windowBlock';
-        
-        % 3. Adım: Hedef RUL (Kalan Ömür) - Doğru formül korunmuştur
+
+        % Target RUL: remaining steps until end of sequence
         YTrain(i) = totalLength - (i + windowSize - 1);
     end
-    
-    fprintf('Çok Değişkenli LSTM için %d adet eğitim penceresi (Her biri %d öznitelik içerir) oluşturuldu.\n', numSamples, numFeatures);
+
+    fprintf('Generated %d training windows (%d features each) for multivariate LSTM.\n', numSamples, numFeatures);
 end

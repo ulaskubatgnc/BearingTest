@@ -1,9 +1,6 @@
-% Bu script, MATLAB Current Folder bu repo kokune ayarlandiginda
-% MATLAB tarafindan OTOMATIK calistirilir (MATLAB'in standart davranisi).
-%
-% Amac: app/, training/, legacy/ alt klasorlerini ve resolveDatasetPath.m'i
-% otomatik olarak MATLAB path'ine eklemek. Boylece kullanici hangi
-% alt klasordeki script'i calistirirsa calistirsin, digerlerine erisim olur.
+% Runs automatically when MATLAB starts with this folder as the
+% Current Folder. Adds the project subfolders to the MATLAB path so
+% scripts in app/, training/, and legacy/ can find each other.
 
 repoRoot = fileparts(mfilename('fullpath'));
 
@@ -12,4 +9,4 @@ addpath(fullfile(repoRoot, 'app'));
 addpath(fullfile(repoRoot, 'training'));
 addpath(fullfile(repoRoot, 'legacy'));
 
-fprintf('[startup] Proje klasorleri MATLAB path''ine eklendi.\n');
+fprintf('[startup] Project folders added to MATLAB path.\n');

@@ -1,12 +1,12 @@
-# Veri Setleri
+# Datasets
 
-Bu klasör, IMS Bearing Data Center veri setlerini barındırmak için ayrılmıştır.
-Büyük dosya boyutları nedeniyle ham veriler repo'ya dahil edilmemiştir (bkz. `.gitignore`).
+This folder holds the IMS Bearing Data Center datasets.
+Raw data is excluded from the repo due to file size (see `.gitignore`).
 
-## Kurulum
+## Setup
 
-1. IMS Bearing veri setini indirin (örn. NASA Prognostics Data Repository).
-2. İndirdiğiniz test klasörlerini bu dizinin altına şu isimlerle yerleştirin:
+1. Download the IMS Bearing dataset (e.g. from the NASA Prognostics Data Repository).
+2. Place the test folders under this directory using these exact names:
 
 ```
 datasets/
@@ -15,9 +15,9 @@ datasets/
     4th_test/
 ```
 
-3. Klasör isimleri `BearingApp.m` içindeki `TestDropDown.Items` ve `Main_Step1.m`
-   içindeki `selectedDataset` değişkeniyle birebir eşleşmelidir.
+3. Folder names must exactly match `TestDropDown.Items` in `BearingApp.m`
+   and the `selectedDataset` variable in `Main_Step1.m`.
 
-Bu adımdan sonra hem `app/BearingApp.m` hem `training/Main_Step1.m` hem de
-`legacy/Live_Simulation_v4.m` otomatik olarak bu klasörü bulur — herhangi bir
-yol (path) değişikliği yapmanıza gerek yoktur.
+Once this is done, `app/BearingApp.m`, `training/Main_Step1.m`, and
+`legacy/Live_Simulation_v4.m` will find this folder automatically —
+no path changes are needed.

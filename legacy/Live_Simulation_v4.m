@@ -1,59 +1,51 @@
 % =========================================================================
-% v4.0 CANLI SİMÜLASYON VE AKIŞ MOTORU (ONLINE INFERENCE LOOP)
+% v4.0 LIVE SIMULATION / ONLINE INFERENCE LOOP (superseded by BearingApp)
 % =========================================================================
 clc; clear; close all;
 
-% Bu script hangi klasorden calistirilirsa calistirilsin,
-% resolveDatasetPath.m'e erisebilmek icin repo kokunu kendisi
-% bulup MATLAB path'ine ekler.
+% Self-locate the repo root and add it to the MATLAB path.
 thisFileFolder = fileparts(mfilename('fullpath')); % .../legacy
-repoRoot = fileparts(thisFileFolder);               % repo koku
+repoRoot = fileparts(thisFileFolder);
 if isfolder(repoRoot) && ~contains(path, repoRoot)
     addpath(repoRoot);
 end
 
-% 1. DAĞITIM PAKETİNİ (MODELİ) YÜKLE
-deploymentFilename = 'PdM_Deployment_v3.mat';
+% 1. Load the deployment package
+deploymentFilename = fullfile(repoRoot, 'app', 'PdM_Deployment_v3.mat');
 if ~isfile(deploymentFilename)
-    error('Deployment paketi bulunamadı! Önce v3 eğitimini tamamlayıp modeli kaydedin.');
+    error('Deployment package not found! Run the training pipeline first.');
 end
 load(deploymentFilename, 'trainedNet', 'min_vals', 'range_vals', 'windowSize');
-fprintf('Canlı simülasyon paketi yüklendi. Modül hazır.\n');
+fprintf('Deployment package loaded. Ready.\n');
 
-% 2. TEST VERİSİNİ YÜKLE (Simülasyon için)
-% Gerçek sahada bu veri OPC UA veya TCP/IP üzerinden sensörden anlık gelir.
-% repoRoot/datasets/1st_test içinde aranır, hardcoded yol yok
+% 2. Load test data for simulation
+% (In a real deployment this would stream from a sensor via OPC UA / TCP-IP.)
 datasetPath = resolveDatasetPath('1st_test');
 [~, ~, raw_features] = extractFeaturesAdvanced(datasetPath);
 
 totalSteps = size(raw_features, 1);
-max_RUL = totalSteps - windowSize; % RUL geri dönüşüm katsayısı
+max_RUL = totalSteps - windowSize;
 
-fprintf('Simülasyon başlatılıyor. Toplam %d veri noktası akacak...\n\n', totalSteps);
-pause(2); % Başlamadan önce kısa bir duraklama
+fprintf('Starting simulation. %d data points to stream...\n\n', totalSteps);
+pause(2);
 
-% 3. CANLI AKIŞ DÖNGÜSÜ (ONLINE INFERENCE LOOP)
+% 3. Online inference loop
 for i = windowSize:totalSteps
-    
-    % a. Sensörden akan son 'windowSize' kadar veriyi al (Kayan pencere)
-    % raw_current_window boyutu: [numFeatures x windowSize]
-    raw_current_window = raw_features(i - windowSize + 1 : i, :)'; 
-    
-    % b. Modeli eğitirken kullandığımız katsayılarla normalizasyon
+
+    % a. Sliding window of the most recent 'windowSize' steps
+    raw_current_window = raw_features(i - windowSize + 1 : i, :)'; % [numFeatures x windowSize]
+
+    % b. Normalize using the training-time coefficients
     current_window_normalized = (raw_current_window - min_vals) ./ range_vals;
-    
-    % c. LSTM ile Kalan Ömür Tahmini
+
+    % c. Predict Remaining Useful Life
     predicted_normalized = predict(trainedNet, current_window_normalized);
-    predictedRUL = predicted_normalized * max_RUL; 
-    
-    % d. Mantıksal Güvenlik Kilidi (Negatif ömrü sıfırla)
+    predictedRUL = predicted_normalized * max_RUL;
     predictedRUL = max(0, predictedRUL);
-    
-    % e. Konsol Arayüzüne Canlı Yazdırma (Eski satırı silerek üstüne yazar)
-    fprintf('Zaman Adımı: %d / %d | Tahmini Kalan Ömür (RUL): %.1f adım    \r', i, totalSteps, predictedRUL);
-    
-    % f. Sensör frekansını taklit eden gecikme (Örn: 100 Hz = 0.01 sn)
-    pause(0.01); 
+
+    fprintf('Step: %d / %d | Predicted RUL: %.1f steps    \r', i, totalSteps, predictedRUL);
+
+    pause(0.01); % simulate sensor sampling rate
 end
 
-fprintf('\n\nMakine durdu veya veri akışı kesildi.\n');
+fprintf('\n\nMachine stopped or data stream ended.\n');

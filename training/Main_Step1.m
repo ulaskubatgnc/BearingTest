@@ -1,42 +1,35 @@
 % =========================================================================
-% GELİŞMİŞ VE ÇOKLU VERİ SETİ DESTEKLİ KESTİRİMCİ BAKIM PLATFORMU (v3.0)
+% END-TO-END PREDICTIVE MAINTENANCE TRAINING PIPELINE (v3.0)
 % =========================================================================
 clc; clear; close all;
 
-% Bu script hangi klasorden calistirilirsa calistirilsin,
-% resolveDatasetPath.m'e erisebilmek icin repo kokunu kendisi
-% bulup MATLAB path'ine ekler.
+% Self-locate the repo root and add it to the MATLAB path so
+% resolveDatasetPath.m is found regardless of the Current Folder.
 thisFileFolder = fileparts(mfilename('fullpath')); % .../training
-repoRoot = fileparts(thisFileFolder);               % repo koku
+repoRoot = fileparts(thisFileFolder);
 if isfolder(repoRoot) && ~contains(path, repoRoot)
     addpath(repoRoot);
 end
 
-% --- 3. KISIM: ÇOKLU VERİ SETİ SEÇİM MERKEZİ ---
+% --- Dataset selection ---
 selectedDataset = '1st_test';   % '1st_test' | '2nd_test' | '4th_test'
-
-% repoRoot/datasets/<selectedDataset> içinde aranır, hardcoded yol yok
 datasetPath = resolveDatasetPath(selectedDataset);
 
-windowSize = 50; % LSTM hafıza penceresi
-fprintf('=== SEÇİLEN VERİ SETİ: %s İÇİN v3.0 MULTIVARIATE SİSTEM BAŞLATILIYOR ===\n', selectedDataset);
+windowSize = 50; % LSTM memory window
+fprintf('=== Starting v3.0 multivariate pipeline for dataset: %s ===\n', selectedDataset);
 
-% 1. Adım: Otonom Veri Okuma ve Çoklu Öznitelik Çıkarımı
+% Step 1: Autonomous feature extraction
 [HI_smoothed, targetCol, raw_features] = extractFeaturesAdvanced(datasetPath);
 
-% 2. Adım: Çok Değişkenli (Multivariate) Kayan Pencere Matrisleri
-% DİKKAT: Artık HI_final yerine raw_features matrisini kullanıyoruz.
+% Step 2: Multivariate sliding-window matrices
 [XTrain, YTrain, wSize] = prepareLSTMDataMultivariate(raw_features, windowSize);
 
-% 3. Adım: Çok Boyutlu Normalizasyon ve Derin LSTM Eğitimi
+% Step 3: Normalization and LSTM training
 [trainedNet, predictedRUL, min_vals, range_vals] = trainAndPredictLSTM(XTrain, YTrain, raw_features, windowSize);
 
-% --- 4. ADIM: DEPLOYMENT (DAĞITIM) İÇİN MODELİ DİSKE KAYDET ---
-% Model her zaman app/ klasorune kaydedilir (Current Folder'dan bagimsiz)
-repoRoot = fileparts(mfilename('fullpath'));  % training/ klasoru
-repoRoot = fileparts(repoRoot);               % bir ust -> repo koku
+% Step 4: Save the deployment package (always to app/, not the Current Folder)
 deploymentFilename = fullfile(repoRoot, 'app', 'PdM_Deployment_v3.mat');
 save(deploymentFilename, 'trainedNet', 'min_vals', 'range_vals', 'windowSize');
-fprintf('Canlı simülasyon paketi diske başarıyla kaydedildi: %s\n', deploymentFilename);
+fprintf('Deployment package saved to: %s\n', deploymentFilename);
 
-fprintf('=== TÜM İYİLEŞTİRME ADIMLARI BAŞARIYLA TAMAMLANDI ===\n');
+fprintf('=== Pipeline complete ===\n');

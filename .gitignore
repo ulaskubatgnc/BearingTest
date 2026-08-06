@@ -1,0 +1,45 @@
+# Ham veri setleri (buyuk dosyalar, repo disi tutulur)
+/datasets/*
+!/datasets/.gitkeep
+!/datasets/README.md
+
+# Autosave files
+*.asv
+*.fig
+*.slx.r*
+
+# Derived content-obscured files
+*.p
+
+# Compiled MEX files
+*.mex*
+
+# Packaged app and toolbox files
+*.mlappinstall
+*.mltbx
+
+# Deployable archives
+*.ctf
+
+# Generated helpsearch folders
+helpsearch*/
+
+# Code generation folders
+slprj/
+sccprj/
+codegen/
+
+# Cache files
+*.slxc
+
+# Cloud based storage dotfile
+.MATLABDriveTag
+
+# buildtool cache folder
+.buildtool/
+
+# SimBiology backup files
+*.sbproj.backup
+*.sbproj.bak
+
+# NOT: PdM_Deployment_v3.mat bilerek ignore EDILMIYOR (~300KB, egitilmis model repo icinde tutuluyor)

@@ -1,43 +1,53 @@
-function [net, predictedRUL] = trainAndPredictLSTM(XTrain, YTrain, HI_smoothed, windowSize)
-    % Gelişmiş LSTM Modeli: Girdi/Hedef Normalizasyonu, Validasyon ve LR Decay Destekli
+function [net, predictedRUL] = trainAndPredictLSTM(XTrain, YTrain, raw_features, windowSize)
+    % v3.0 Gelişmiş Multivariate LSTM Modeli: Derin Ağ ve Çok Boyutlu Normalizasyon
     
     if nargin < 4
         windowSize = 50;
     end
     
+    numFeatures = size(raw_features, 2); % Girdi kanal sayısını dinamik olarak al
+    
     % --- 1. HEDEF VE GİRİŞ NORMALİZASYONU ---
     max_RUL = max(YTrain);
     YTrain_normalized = YTrain / max_RUL;
     
-    % Girdi pencerelerini (cell array) 0-1 aralığına güvenli bir şekilde ölçekle
-    min_val = min(HI_smoothed);
-    max_val = max(HI_smoothed);
+    % Çok boyutlu girdi pencerelerini (cell array) 0-1 aralığına ölçekle
+    % Her bir özniteliğin kendi min ve max değerleri bulunur [numFeatures x 1] vektörü
+    min_vals = min(raw_features, [], 1)'; 
+    max_vals = max(raw_features, [], 1)'; 
+    range_vals = max_vals - min_vals;
+    range_vals(range_vals == 0) = 1; % Sıfıra bölme (NaN) hatasını önle
     
     XTrain_normalized = cell(size(XTrain));
     for i = 1:length(XTrain)
-        if (max_val - min_val) ~= 0
-            XTrain_normalized{i} = (XTrain{i} - min_val) / (max_val - min_val);
-        else
-            XTrain_normalized{i} = XTrain{i};
-        end
+        % XTrain{i} boyutu: [numFeatures x windowSize]
+        % Sütun bazlı normalizasyon (Broadcasting)
+        XTrain_normalized{i} = (XTrain{i} - min_vals) ./ range_vals;
     end
     
-    % --- 2. DOĞRULAMA VERİ SETİ (Validation Split) ---
+    % --- 2. DOĞRULAMA VERİ SETİ (Validation Split) - RASTGELE KARIŞTIRILMIŞ ---
     numSamples = length(YTrain_normalized);
     valRatio = 0.15; 
     splitIdx = round(numSamples * (1 - valRatio));
     
-    X_train_set = XTrain_normalized(1:splitIdx);
-    Y_train_set = YTrain_normalized(1:splitIdx);
+    rng(42); 
+    shuffled_indices = randperm(numSamples);
     
-    X_val_set = XTrain_normalized(splitIdx+1:end);
-    Y_val_set = YTrain_normalized(splitIdx+1:end);
+    train_idx = shuffled_indices(1:splitIdx);
+    val_idx = shuffled_indices(splitIdx+1:end);
     
-    % --- 3. LSTM AĞ MİMARİSİ ---
+    X_train_set = XTrain_normalized(train_idx);
+    Y_train_set = YTrain_normalized(train_idx);
+    
+    X_val_set = XTrain_normalized(val_idx);
+    Y_val_set = YTrain_normalized(val_idx);
+    
+    % --- 3. LSTM AĞ MİMARİSİ (MULTIVARIATE & DERİNLEŞTİRİLMİŞ) ---
     layers = [ ...
-        sequenceInputLayer(1)                   
-        lstmLayer(64, 'OutputMode', 'last')     
-        fullyConnectedLayer(32)                 
+        sequenceInputLayer(numFeatures)         % Giriş kanalı 1'den numFeatures'a çıkarıldı          
+        lstmLayer(128, 'OutputMode', 'last')    % Gizli nöron sayısı 64'ten 128'e çıkarıldı 
+        dropoutLayer(0.2)                       % Aşırı ezberlemeyi önlemek için %20 Dropout
+        fullyConnectedLayer(64)                 % Ara karar katmanı kapasitesi artırıldı
         reluLayer                               
         fullyConnectedLayer(1)                  
         regressionLayer];                       
@@ -63,21 +73,19 @@ function [net, predictedRUL] = trainAndPredictLSTM(XTrain, YTrain, HI_smoothed, 
         'Plots', 'training-progress');          
       
     % --- 6. AĞIN EĞİTİLMESİ ---
-    fprintf('LSTM Modeli kesintisiz 40 epoch boyunca eğitiliyor...\n');
+    fprintf('Multivariate LSTM Modeli (%d Öznitelik) eğitiliyor...\n', numFeatures);
     net = trainNetwork(X_train_set, Y_train_set, layers, options);
     
     % --- 7. CANLI TAHMİN ---
-    % Canlı tahmin penceresini de aynı ölçekleme mantığıyla normalize et
-    raw_current_window = HI_smoothed(end - windowSize + 1 : end)';
-    if (max_val - min_val) ~= 0
-        current_window_normalized = (raw_current_window - min_val) / (max_val - min_val);
-    else
-        current_window_normalized = raw_current_window;
-    end
+    % Canlı tahmin penceresini çok boyutlu matris üzerinden çek ve normalize et
+    raw_current_window = raw_features(end - windowSize + 1 : end, :)'; % [numFeatures x windowSize]
+    current_window_normalized = (raw_current_window - min_vals) ./ range_vals;
     
     predicted_normalized = predict(net, current_window_normalized);
     predictedRUL = predicted_normalized * max_RUL;
+    predictedRUL = max(0, predictedRUL); % Eksi ömür değerlerini sıfırla
     
     fprintf('\n--- NİHAİ TAHMİN SONUCU --INH--\n');
     fprintf('Modelin Tahmin Ettiği Kalan Ömür (RUL): %.1f adım\n', predictedRUL);
 end
+
